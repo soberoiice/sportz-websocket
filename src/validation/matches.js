@@ -14,9 +14,7 @@ export const matchIdParamSchema = z.object({
   id: z.coerce.number().int().positive(),
 });
 
-const isoDateString = z.string().refine((val) => !isNaN(Date.parse(val)), {
-  message: "Invalide ISO date string",
-});
+const isoDateString = z.iso.datetime();
 
 export const createMatchSchema = z
   .object({
@@ -33,7 +31,7 @@ export const createMatchSchema = z
     const end = new Date(data.endTime);
     if (end <= start) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "endTime must be chronologically after startTime",
         path: ["endTime"],
       });
