@@ -12,6 +12,7 @@ export const MAX_LIMIT = 100;
 
 export const matchRouter = Router();
 
+// GET MATCHES
 matchRouter.get("/", async (req, res) => {
   const parsed = listMatchesQuerySchema.safeParse(req.query);
 
@@ -37,6 +38,7 @@ matchRouter.get("/", async (req, res) => {
   }
 });
 
+// CREATE MATCH
 matchRouter.post("/", async (req, res) => {
   const parsed = createMatchSchema.safeParse(req.body);
 
@@ -63,6 +65,10 @@ matchRouter.post("/", async (req, res) => {
         status: getMatchStatus(startTime, endTime),
       })
       .returning();
+
+    if (res.app.locals.broadcastMatchCreated) {
+      res.app.locals.broadcastMatchCreated(event);
+    }
 
     res.status(201).json({ data: event });
   } catch (e) {
